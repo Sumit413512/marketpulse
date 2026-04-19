@@ -1,0 +1,27 @@
+# never commit these
+.env
+*.pkl
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+node_modules/
+*.log
+
+# dbt
+dbt_models/target/
+dbt_models/dbt_packages/
+
+# Power BI temp files
+*.pbix.bak
+
+# Docker
+docker/volumes/
+
+# VS Code
+.vscode/
+
+# Python
+*.egg-info/
+dist/
+build/

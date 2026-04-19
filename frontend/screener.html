@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Screener — MarketPulse</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">MarketPulse</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="stock.html">Stocks</a>
+            <a href="heatmap.html">Heatmap</a>
+            <a href="screener.html" class="active">Screener</a>
+            <a href="alerts.html">Alerts</a>
+        </div>
+        <div class="market-status">
+            <span class="status-dot"></span>
+            <span id="status-text">Checking...</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Stock Screener</h1>
+            <p>Filter Nifty 50 stocks by price and change percentage</p>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>Min Change %</label>
+                <input type="number" id="min-change" value="-10" step="0.5">
+            </div>
+            <div class="filter-group">
+                <label>Max Change %</label>
+                <input type="number" id="max-change" value="10" step="0.5">
+            </div>
+            <div class="filter-group">
+                <label>Min Price ₹</label>
+                <input type="number" id="min-price" value="0">
+            </div>
+            <div class="filter-group">
+                <label>Max Price ₹</label>
+                <input type="number" id="max-price" value="99999">
+            </div>
+            <button onclick="runScreener()" class="screen-btn">Screen</button>
+        </div>
+
+        <div id="results-count" style="color:var(--muted);margin-bottom:12px;font-size:13px"></div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Symbol</th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Close</th>
+                    <th>Change %</th>
+                    <th>Volume</th>
+                </tr>
+            </thead>
+            <tbody id="screener-tbody"></tbody>
+        </table>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        setMarketStatus();
+
+        async function runScreener() {
+            const params = {
+                min_change: document.getElementById("min-change").value,
+                max_change: document.getElementById("max-change").value,
+                min_price:  document.getElementById("min-price").value,
+                max_price:  document.getElementById("max-price").value
+            };
+
+            const data = await fetchScreener(params);
+            const tbody = document.getElementById("screener-tbody");
+            const count = document.getElementById("results-count");
+
+            if (!data || data.error || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty">No stocks match your filters</td></tr>';
+                count.textContent = "0 results";
+                return;
+            }
+
+            count.textContent = `${data.length} stocks found`;
+            tbody.innerHTML = data.map(s => `
+                <tr onclick="window.location='stock.html?symbol=${s.symbol}'"
+                    style="cursor:pointer">
+                    <td><strong>${s.symbol}</strong></td>
+                    <td>${formatPrice(s.open)}</td>
+                    <td class="up">${formatPrice(s.high)}</td>
+                    <td class="down">${formatPrice(s.low)}</td>
+                    <td>${formatPrice(s.close)}</td>
+                    <td class="${colorClass(s.change_pct)}">${formatChange(s.change_pct)}</td>
+                    <td>${Number(s.volume).toLocaleString("en-IN")}</td>
+                </tr>
+            `).join("");
+        }
+
+        runScreener();
+    </script>
+
+    <style>
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .filter-group label {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .filter-group input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            padding: 6px 10px;
+            font-size: 13px;
+            width: 120px;
+        }
+        .screen-btn {
+            background: var(--accent);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            padding: 8px 20px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .screen-btn:hover { opacity: 0.85; }
+        .up   { color: var(--green); }
+        .down { color: var(--red); }
+    </style>
+</body>
+</html>

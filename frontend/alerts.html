@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anomaly Alerts — MarketPulse</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">MarketPulse</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="stock.html">Stocks</a>
+            <a href="heatmap.html">Heatmap</a>
+            <a href="screener.html">Screener</a>
+            <a href="alerts.html" class="active">Alerts</a>
+        </div>
+        <div class="market-status">
+            <span class="status-dot"></span>
+            <span id="status-text">Checking...</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Anomaly Alerts</h1>
+            <p>ML-detected unusual market events — powered by Isolation Forest model</p>
+        </div>
+
+        <div class="metrics-grid" style="margin-bottom:24px">
+            <div class="metric-card">
+                <div class="metric-label">Total Alerts</div>
+                <div class="metric-value" id="total-alerts">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">High Severity</div>
+                <div class="metric-value red" id="high-alerts">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Medium Severity</div>
+                <div class="metric-value" style="color:#d2992a" id="med-alerts">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Last Refresh</div>
+                <div class="metric-value small" id="refresh-time">--</div>
+            </div>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Symbol</th>
+                    <th>Date</th>
+                    <th>Severity</th>
+                    <th>Price Change</th>
+                    <th>Volume Z-Score</th>
+                    <th>Anomaly Score</th>
+                    <th>Detected At</th>
+                </tr>
+            </thead>
+            <tbody id="alerts-tbody">
+                <tr><td colspan="7" class="loading">Loading alerts...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        setMarketStatus();
+
+        async function loadAlerts() {
+            const data = await fetchAnomalies();
+            const tbody = document.getElementById("alerts-tbody");
+
+            if (!data || data.error || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty">No alerts detected</td></tr>';
+                return;
+            }
+
+            document.getElementById("total-alerts").textContent = data.length;
+            document.getElementById("high-alerts").textContent  = data.filter(a => a.severity === "HIGH").length;
+            document.getElementById("med-alerts").textContent   = data.filter(a => a.severity === "MEDIUM").length;
+            document.getElementById("refresh-time").textContent = new Date().toLocaleTimeString("en-IN");
+
+            tbody.innerHTML = data.map(a => `
+                <tr>
+                    <td><strong>${a.symbol}</strong></td>
+                    <td>${a.trade_date}</td>
+                    <td>${severityBadge(a.severity)}</td>
+                    <td class="${colorClass(a.price_change)}">${formatChange(a.price_change)}</td>
+                    <td>${Number(a.volume_zscore).toFixed(2)}</td>
+                    <td style="color:var(--muted)">${Number(a.anomaly_score).toFixed(4)}</td>
+                    <td style="color:var(--muted);font-size:12px">
+                        ${new Date(a.detected_at).toLocaleString("en-IN")}
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        loadAlerts();
+        setInterval(loadAlerts, 30000);
+    </script>
+
+    <style>
+        .up   { color: var(--green); }
+        .down { color: var(--red); }
+    </style>
+</body>
+</html>

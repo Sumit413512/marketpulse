@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sector Heatmap — MarketPulse</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">MarketPulse</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="stock.html">Stocks</a>
+            <a href="heatmap.html" class="active">Heatmap</a>
+            <a href="screener.html">Screener</a>
+            <a href="alerts.html">Alerts</a>
+        </div>
+        <div class="market-status">
+            <span class="status-dot"></span>
+            <span id="status-text">Checking...</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Sector Heatmap</h1>
+            <p>Average gain/loss by sector — darker green = stronger gain, darker red = stronger loss</p>
+        </div>
+
+        <div id="heatmap-grid" class="heatmap-grid">Loading...</div>
+
+        <div class="page-header" style="margin-top:32px">
+            <h1>Sector Breakdown</h1>
+        </div>
+        <table class="data-table" id="sector-table">
+            <thead>
+                <tr>
+                    <th>Sector</th>
+                    <th>Avg Change</th>
+                    <th>Gainers</th>
+                    <th>Losers</th>
+                    <th>Total Volume</th>
+                </tr>
+            </thead>
+            <tbody id="sector-tbody"></tbody>
+        </table>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        setMarketStatus();
+
+        function getHeatColor(pct) {
+            const p = Math.max(-5, Math.min(5, pct));
+            if (p >= 0) {
+                const intensity = Math.round((p / 5) * 180);
+                return `rgb(0, ${100 + intensity}, 50)`;
+            } else {
+                const intensity = Math.round((Math.abs(p) / 5) * 180);
+                return `rgb(${100 + intensity}, 30, 30)`;
+            }
+        }
+
+        async function loadHeatmap() {
+            const sectors = await fetchSectors();
+            if (!sectors || sectors.error) return;
+
+            const grid = document.getElementById("heatmap-grid");
+            grid.innerHTML = sectors.map(s => `
+                <div class="heat-cell" style="background:${getHeatColor(s.avg_change_pct)}"
+                     title="${s.sector}: ${formatChange(s.avg_change_pct)}">
+                    <div class="heat-sector">${s.sector}</div>
+                    <div class="heat-change">${formatChange(s.avg_change_pct)}</div>
+                    <div class="heat-meta">${s.gainers}G / ${s.losers}L</div>
+                </div>
+            `).join("");
+
+            const tbody = document.getElementById("sector-tbody");
+            tbody.innerHTML = sectors.map(s => `
+                <tr>
+                    <td><strong>${s.sector}</strong></td>
+                    <td class="${colorClass(s.avg_change_pct)}">${formatChange(s.avg_change_pct)}</td>
+                    <td style="color:var(--green)">${s.gainers}</td>
+                    <td style="color:var(--red)">${s.losers}</td>
+                    <td>${Number(s.total_volume).toLocaleString("en-IN")}</td>
+                </tr>
+            `).join("");
+        }
+
+        loadHeatmap();
+        setInterval(loadHeatmap, 30000);
+    </script>
+
+    <style>
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .heat-cell {
+            border-radius: 8px;
+            padding: 20px 16px;
+            cursor: default;
+            transition: transform 0.1s;
+        }
+        .heat-cell:hover { transform: scale(1.03); }
+        .heat-sector { font-size: 14px; font-weight: 700; color: white; margin-bottom: 6px; }
+        .heat-change  { font-size: 20px; font-weight: 700; color: white; margin-bottom: 4px; }
+        .heat-meta    { font-size: 11px; color: rgba(255,255,255,0.7); }
+    </style>
+</body>
+</html>

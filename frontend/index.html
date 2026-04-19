@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketPulse — Live NSE Analytics</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">MarketPulse</div>
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="stock.html">Stocks</a>
+            <a href="heatmap.html">Heatmap</a>
+            <a href="screener.html">Screener</a>
+            <a href="alerts.html">Alerts</a>
+        </div>
+        <div class="market-status" id="market-status">
+            <span class="status-dot"></span>
+            <span id="status-text">Checking...</span>
+        </div>
+    </nav>
+
+    <div class="ticker-strip" id="ticker-strip">
+        <div class="ticker-inner" id="ticker-inner">
+            Loading live prices...
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div class="page-header">
+            <h1>Market Overview</h1>
+            <p>Live NSE Nifty 50 analytics — updated every 10 seconds</p>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Total Stocks</div>
+                <div class="metric-value" id="total-stocks">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Gainers</div>
+                <div class="metric-value green" id="total-gainers">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Losers</div>
+                <div class="metric-value red" id="total-losers">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Last Updated</div>
+                <div class="metric-value small" id="last-updated">--</div>
+            </div>
+        </div>
+
+        <div class="section-title">Top Movers</div>
+        <div class="movers-grid">
+            <div class="movers-box">
+                <div class="movers-label green">Top Gainers</div>
+                <div id="gainers-list"></div>
+            </div>
+            <div class="movers-box">
+                <div class="movers-label red">Top Losers</div>
+                <div id="losers-list"></div>
+            </div>
+        </div>
+
+        <div class="section-title">All Stocks</div>
+        <div class="stocks-grid" id="stocks-grid">
+            Loading...
+        </div>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
